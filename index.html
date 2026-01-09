@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أحمد الصبّاغ | مرشد نفسي وتربوي</title>
+    
+    <!-- خط تجوال من Google Fonts لدعم العربية بشكل عصري -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- متغيرات الألوان والتأسيس --- */
+        :root {
+            --primary: #d35400; /* برتقالي خريفي داكن */
+            --primary-light: #e67e22; /* برتقالي أفتح */
+            --accent: #f39c12; /* أصفر خريفي */
+            --dark-bg: #1e1e1e; /* خلفية داكنة */
+            --card-bg: rgba(255, 255, 255, 0.05); /* زجاجي */
+            --text-light: #ecf0f1;
+            --text-grey: #bdc3c7;
+            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #111; /* لون خلفية أساسي */
+            color: var(--text-light);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- خلفية أوراق الخريف (Canvas) --- */
+        #leaves-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(circle at center, #2c2c2c 0%, #000000 100%);
+        }
+
+        /* --- التنسيق العام والعناصر --- */
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        ul { list-style: none; }
+        
+        /* أزرار */
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(211, 84, 0, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 0%; height: 100%;
+            background: linear-gradient(45deg, var(--accent), var(--primary));
+            transition: 0.3s;
+            z-index: -1;
+        }
+        
+        .btn:hover::before { width: 100%; }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(211, 84, 0, 0.6); }
+
+        /* حاوية العرض */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: 80px 0;
+            position: relative;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            text-align: center;
+            position: relative;
+            display: inline-block;
+            right: 50%;
+            transform: translateX(50%);
+            color: var(--primary-light);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        
+        h2::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--primary);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+
+        /* --- تأثير الزجاج (Glassmorphism) للكروت --- */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            transition: transform 0.1s, box-shadow 0.3s;
+            /* إعدادات الـ 3D */
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        /* نص يظهر بشكل بارز داخل الـ 3D */
+        .glass-card > * {
+            transform: translateZ(20px); /* يرفع المحتوى عن الكرت */
+        }
+
+        /* --- الهيدر (الصفحة الرئيسية) --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-content {
+            z-index: 2;
+        }
+
+        .profile-img-container {
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 30px;
+            position: relative;
+            border-radius: 50%;
+            padding: 5px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            box-shadow: 0 0 30px rgba(211, 84, 0, 0.5);
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #111;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: var(--text-grey);
+            margin-bottom: 30px;
+        }
+
+        /* --- قسم من أنا (About) --- */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .bio-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #ddd;
+        }
+
+        .info-card {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .info-item strong { display: block; color: var(--primary-light); font-size: 1.2rem; }
+
+        /* --- قسم المبادرة --- */
+        .initiative-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .initiative-img {
+            flex: 1;
+            min-width: 300px;
+            text-align: center;
+        }
+        
+        .initiative-img img {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid var(--accent);
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.3);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .initiative-content {
+            flex: 2;
+            min-width: 300px;
+        }
+
+        .workshop-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tag {
+            background: rgba(230, 126, 34, 0.2);
+            border: 1px solid var(--primary);
+            color: var(--text-light);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+        .tag:hover { background: var(--primary); color: #fff; transform: scale(1.05); }
+
+        /* --- ما يميزني (Grid) --- */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .feature-card {
+            text-align: center;
+        }
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        /* --- الإنجازات --- */
+        .achievements-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .achievement-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .ach-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.1);
+            position: absolute;
+            right: 10px;
+            top: 0;
+            z-index: -1;
+        }
+
+        /* --- المعرض (Portfolio) --- */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .portfolio-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            height: 250px;
+            cursor: pointer;
+            group: hover;
+        }
+
+        .portfolio-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .portfolio-overlay {
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            transition: 0.4s;
+            color: white;
+        }
+
+        .portfolio-item:hover img { transform: scale(1.1); }
+        .portfolio-item:hover .portfolio-overlay { bottom: 0; }
+
+        /* --- المهارات --- */
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+        .skill-box {
+            background: linear-gradient(135deg, #2c3e50, #000);
+            padding: 15px 25px;
+            border-radius: 8px;
+            border-bottom: 3px solid var(--primary);
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .skill-box:hover {
+            transform: translateY(-5px);
+            background: var(--primary);
+        }
+
+        /* --- تواصل معي --- */
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .contact-info-box {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .contact-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.1rem;
+        }
+
+        .icon-circle {
+            width: 45px;
+            height: 45px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.2rem;
+            transition: 0.3s;
+        }
+        .contact-row:hover .icon-circle {
+            background: var(--primary);
+            color: white;
+            transform: rotate(360deg);
+        }
+
+        /* --- Modal للصور --- */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .modal img {
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(230, 126, 34, 0.2);
+        }
+        .close-modal {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            font-size: 3rem;
+            color: white;
+            cursor: pointer;
+        }
+        .modal-desc {
+            margin-top: 15px;
+            color: #ddd;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        /* --- استجابة الجوال (Responsive) --- */
+        @media (max-width: 768px) {
+            .about-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2.2rem; }
+            .hero p { font-size: 1.1rem; }
+            .initiative-container { flex-direction: column; text-align: center; }
+            .initiative-img img { width: 250px; height: 250px; }
+            .workshop-tags { justify-content: center; }
+        }
+
+        /* أيقونات SVG بسيطة */
+        svg { width: 24px; height: 24px; fill: currentColor; }
+
+    </style>
+</head>
+<body>
+
+    <!-- خلفية الكانفاس للأوراق المتساقطة -->
+    <canvas id="leaves-canvas"></canvas>
+
+    <!-- الهيدر -->
+    <section class="hero" id="home">
+        <div class="container hero-content js-tilt" data-tilt>
+            <div class="profile-img-container">
+                <img src="https://h.top4top.io/p_3649eqwx71.jpg" alt="أحمد الصبّاغ" class="profile-img">
+            </div>
+            <h1>أحمد الصبّاغ</h1>
+            <p>مرشد نفسي وتربوي | مؤسس مبادرة «نَفَس شبابي»</p>
+            <a href="#contact" class="btn">تواصل معي</a>
+        </div>
+    </section>
+
+    <!-- من أنا -->
+    <section id="about">
+        <div class="container">
+            <h2>من أنا</h2>
+            <div class="about-grid">
+                <div class="glass-card js-tilt">
+                    <p class="bio-text">
+                        مرشد نفسي وتربوي من محافظة عجلون، شغوف بتمكين الشباب وتعزيز الصحة النفسية في المجتمع. أمتلك خبرة عملية في تقديم الورشات التفاعلية (الوجاهية وعن بُعد)، وأسعى دائماً لدمج المفاهيم النفسية العميقة بأسلوب شبابي معاصر ومبسط.
+                    </p>
+                </div>
+                <div class="glass-card js-tilt" style="display: flex; flex-direction: column; justify-content: center;">
+                    <div class="info-item">
+                        <strong>التعليم</strong>
+                        بكالوريوس الإرشاد النفسي والتربوي<br>جامعة البلقاء التطبيقية
+                    </div>
+                    <div class="info-card">
+                        <div class="info-item"><strong>العمر</strong> 24</div>
+                        <div class="info-item"><strong>الخبرة</strong> +1 سنة</div>
+                        <div class="info-item"><strong>الورشات</strong> +50</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- مبادرة نفس شبابي -->
+    <section id="initiative">
+        <div class="container">
+            <h2>مبادرة «نَفَس شبابي»</h2>
+            <div class="glass-card">
+                <div class="initiative-container">
+                    <div class="initiative-img">
+                        <img src="https://e.top4top.io/p_3642uq0wj1.png" alt="شعار المبادرة">
+                    </div>
+                    <div class="initiative-content">
+                        <p class="bio-text">
+                            مبادرة شبابية تهدف إلى رفع الوعي النفسي والمجتمعي بطرق مبتكرة، تجمع بين العلم النفسي والمهارات الرقمية الحديثة لخدمة الشباب الأردني.
+                        </p>
+                        <h3 style="margin-top: 20px; color: var(--accent);">أبرز الورش المقدّمة:</h3>
+                        <div class="workshop-tags">
+                            <span class="tag">الصحة النفسية</span>
+                            <span class="tag">تأثير السوشيال ميديا</span>
+                            <span class="tag">تعزيز الثقة بالنفس</span>
+                            <span class="tag">المهارات الحياتية</span>
+                            <span class="tag">التدخين والجانب النفسي</span>
+                            <span class="tag">تصميم المواقع بالذكاء الاصطناعي</span>
+                            <span class="tag">مهارات التطوع الإلكتروني</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ما يميزني -->
+    <section id="features">
+        <div class="container">
+            <h2>ما يميزني</h2>
+            <div class="features-grid">
+                <div class="glass-card feature-card js-tilt">
+                    <div class="feature-icon">✨</div>
+                    <h3>التبسيط والجاذبية</h3>
+                    <p>تبسيط المفاهيم النفسية باللهجة المحلية بأسلوب شبابي.</p>
+                </div>
+                <div class="glass-card feature-card js-tilt">
+                    <div class="feature-icon">🔥</div>
+                    <h3>التفاعل</h3>
+                    <p>خلق جو تفاعلي ملموس وحيوي خلال الورشات.</p>
+                </div>
+                <div class="glass-card feature-card js-tilt">
+                    <div class="feature-icon">💻</div>
+                    <h3>الدمج التقني</h3>
+                    <p>الدمج الفريد بين الإرشاد النفسي والمهارات التقنية.</p>
+                </div>
+                <div class="glass-card feature-card js-tilt">
+                    <div class="feature-icon">🚀</div>
+                    <h3>القيادة</h3>
+                    <p>مهارات قيادية عالية وسرعة في التعلم والتطوير.</p>
+                </div>
+                <div class="glass-card feature-card js-tilt">
+                    <div class="feature-icon">🎥</div>
+                    <h3>الحضور</h3>
+                    <p>حضور قوي أمام الكاميرا وصناعة محتوى مؤثر.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- الإنجازات -->
+    <section id="achievements">
+        <div class="container">
+            <h2>الإنجازات</h2>
+            <div class="achievements-list">
+                <div class="glass-card achievement-item js-tilt">
+                    <div>
+                        <h3>مؤسس المبادرة</h3>
+                        <p>تأسيس وقيادة مبادرة "نَفَس شبابي".</p>
+                    </div>
+                </div>
+                <div class="glass-card achievement-item js-tilt">
+                    <div>
+                        <h3>انتشار واسع</h3>
+                        <p>تنفيذ تدريبات في محافظات متعددة.</p>
+                    </div>
+                </div>
+                <div class="glass-card achievement-item js-tilt">
+                    <div>
+                        <h3>شراكات استراتيجية</h3>
+                        <p>تعاون مع مؤسسة ولي العهد والمراكز الشبابية والمدارس.</p>
+                    </div>
+                </div>
+                <div class="glass-card achievement-item js-tilt">
+                    <div>
+                        <h3>قيادة الفريق</h3>
+                        <p>إدارة فريق متعدد التخصصات بفاعلية.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- المعرض -->
+    <section id="portfolio">
+        <div class="container">
+            <h2>معرض الصور</h2>
+            <div class="portfolio-grid">
+                <div class="portfolio-item js-tilt" onclick="openModal(this)" data-desc="توثّق جانب من الأنشطة والورش المقدّمة ضمن المبادرات الشبابية">
+                    <img src="https://www2.0zz0.com/2025/12/28/22/546219647.jpg" alt="نشاط 1">
+                    <div class="portfolio-overlay">أنشطة ومبادرات</div>
+                </div>
+                <div class="portfolio-item js-tilt" onclick="openModal(this)" data-desc="مشاركة شبابية وتفاعل مباشر مع الحضور أثناء إحدى الورش">
+                    <img src="https://i.top4top.io/p_3649hp3uz1.jpg" alt="نشاط 2">
+                    <div class="portfolio-overlay">تفاعل مباشر</div>
+                </div>
+                <div class="portfolio-item js-tilt" onclick="openModal(this)" data-desc="لقطة تعبّر عن الأثر الإيجابي والتفاعل العملي في التدريب">
+                    <img src="https://l.top4top.io/p_3649wbo8t1.jpeg" alt="نشاط 3">
+                    <div class="portfolio-overlay">أثر إيجابي</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- المهارات -->
+    <section id="skills">
+        <div class="container">
+            <h2>مهاراتي</h2>
+            <div class="skills-container">
+                <div class="skill-box">مهارات تواصل فعّال</div>
+                <div class="skill-box">احتراف استخدام الكمبيوتر</div>
+                <div class="skill-box">التحدث أمام الكاميرا</div>
+                <div class="skill-box">قيادة وتنظيم الفرق</div>
+                <div class="skill-box">تصميم العروض التقديمية</div>
+                <div class="skill-box">تصميم الهوية البصرية</div>
+                <div class="skill-box">صناعة المحتوى</div>
+                <div class="skill-box">التدريب والتطوير</div>
+                <div class="skill-box">الإرشاد النفسي</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- تواصل معي -->
+    <section id="contact" style="margin-bottom: 50px;">
+        <div class="container">
+            <h2>تواصل معي</h2>
+            <div class="glass-card contact-wrapper">
+                <div class="contact-info-box">
+                    <a href="tel:+962791036401" class="contact-row">
+                        <div class="icon-circle">📞</div>
+                        <span>+962 79 103 6401</span>
+                    </a>
+                    <a href="mailto:ahmad.s.alsabbagh@gmail.com" class="contact-row">
+                        <div class="icon-circle">✉️</div>
+                        <span>ahmad.s.alsabbagh@gmail.com</span>
+                    </a>
+                    <div class="contact-row">
+                        <div class="icon-circle">📍</div>
+                        <span>الأردن – عجلون</span>
+                    </div>
+                </div>
+                
+                <div class="contact-info-box">
+                    <a href="https://www.linkedin.com/in/ahmad-alsabbagh-589846242" target="_blank" class="contact-row">
+                        <div class="icon-circle">in</div>
+                        <span>LinkedIn Profile</span>
+                    </a>
+                    <a href="https://instagram.com/its.ahmad_2001" target="_blank" class="contact-row">
+                        <div class="icon-circle">IG</div>
+                        <span>its.ahmad_2001 (Personal)</span>
+                    </a>
+                    <a href="https://instagram.com/shababi.nafas" target="_blank" class="contact-row">
+                        <div class="icon-circle">IG</div>
+                        <span>shababi.nafas (Initiative)</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div style="text-align: center; padding: 20px; color: #777; font-size: 0.9rem;">
+            © 2025 أحمد الصبّاغ. جميع الحقوق محفوظة.
+        </div>
+    </footer>
+
+    <!-- نافذة العرض (Modal) -->
+    <div class="modal" id="imgModal" onclick="closeModal()">
+        <span class="close-modal">&times;</span>
+        <img id="modalImg" src="">
+        <div class="modal-desc" id="modalDesc"></div>
+    </div>
+
+    <!-- سكريبت الجافاسكريبت -->
+    <script>
+        // --- تأثير 3D Tilt للبطاقات (بدون مكتبة خارجية) ---
+        const tiltElements = document.querySelectorAll('.js-tilt');
+
+        tiltElements.forEach(el => {
+            el.addEventListener('mousemove', handleMove);
+            el.addEventListener('mouseout', handleOut);
+        });
+
+        function handleMove(e) {
+            const el = this;
+            const height = el.clientHeight;
+            const width = el.clientWidth;
+            
+            // حساب موقع الماوس بالنسبة للعنصر
+            const rect = el.getBoundingClientRect();
+            const xVal = e.clientX - rect.left;
+            const yVal = e.clientY - rect.top;
+            
+            // حساب نسبة الدوران
+            const yRotation = 15 * ((xVal - width / 2) / width);
+            const xRotation = -15 * ((yVal - height / 2) / height);
+            
+            // تطبيق التحويل
+            const string = `perspective(500px) scale(1.02) rotateX(${xRotation}deg) rotateY(${yRotation}deg)`;
+            el.style.transform = string;
+        }
+
+        function handleOut() {
+            this.style.transform = 'perspective(500px) scale(1) rotateX(0) rotateY(0)';
+        }
+
+        // --- تأثير تساقط أوراق الخريف (Canvas) ---
+        const canvas = document.getElementById('leaves-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let leaves = [];
+
+        // ألوان أوراق الخريف
+        const leafColors = ["#d35400", "#e67e22", "#f39c12", "#c0392b", "#d68910"];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Leaf {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * -height; // تبدأ من الأعلى خارج الشاشة
+                this.size = Math.random() * 15 + 10;
+                this.speedY = Math.random() * 1 + 0.5;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.color = leafColors[Math.floor(Math.random() * leafColors.length)];
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 2 - 1;
+                this.oscillation = Math.random() * 2; // لتمايل الورقة
+                this.angle = 0;
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.angle += 0.02;
+                this.x += Math.sin(this.angle) * this.oscillation + this.speedX;
+                this.rotation += this.rotationSpeed;
+
+                if (this.y > height) {
+                    this.y = -20;
+                    this.x = Math.random() * width;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                
+                // رسم شكل ورقة بسيط
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.moveTo(0, 0 - this.size / 2);
+                ctx.bezierCurveTo(this.size / 2, -this.size / 2, this.size / 2, this.size / 2, 0, this.size);
+                ctx.bezierCurveTo(-this.size / 2, this.size / 2, -this.size / 2, -this.size / 2, 0, -this.size / 2);
+                ctx.fill();
+                
+                // رسم العرق الوسطي للورقة
+                ctx.strokeStyle = "rgba(0,0,0,0.2)";
+                ctx.beginPath();
+                ctx.moveTo(0, -this.size / 2);
+                ctx.lineTo(0, this.size * 0.8);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        }
+
+        function initLeaves() {
+            for (let i = 0; i < 50; i++) {
+                leaves.push(new Leaf());
+            }
+        }
+        initLeaves();
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            leaves.forEach(leaf => {
+                leaf.update();
+                leaf.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- وظائف المودال للصور ---
+        const modal = document.getElementById('imgModal');
+        const modalImg = document.getElementById('modalImg');
+        const modalDesc = document.getElementById('modalDesc');
+
+        function openModal(element) {
+            const img = element.querySelector('img');
+            const desc = element.getAttribute('data-desc');
+            
+            modal.style.display = "flex";
+            modalImg.src = img.src;
+            modalDesc.textContent = desc;
+        }
+
+        function closeModal() {
+            modal.style.display = "none";
+        }
+
+        // --- ظهور العناصر عند التمرير (Fade In) ---
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = "1";
+                    entry.target.style.transform = "translateY(0) scale(1)"; // Reset transform logic conflict
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(sec => {
+            sec.style.opacity = "0";
+            sec.style.transform = "translateY(20px)";
+            sec.style.transition = "opacity 0.8s ease, transform 0.8s ease";
+            observer.observe(sec);
+        });
+
+    </script>
+</body>
+</html>
